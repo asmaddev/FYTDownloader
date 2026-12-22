@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Light theme (default) */
+:root {
+  --bg: 243 245 248;
+  --panel: 255 255 255;
+  --card: 241 245 249;
+  --line: 226 232 240;
+  --ink: 15 23 42;
+  --muted: 100 116 139;
+  --side: 30 41 59;
+  --side-ink: 241 245 249;
+  --side-muted: 148 163 184;
+  --accent: 14 165 233;
+  --accent2: 99 102 241;
+  --on-accent: 255 255 255;
+  --ok: 16 185 129;
+  --warn: 245 158 11;
+  --bad: 239 68 68;
+  color-scheme: light;
+}
+
+/* Dark theme: neutral graphite, close to black */
+[data-theme='dark'] {
+  --bg: 14 14 16;
+  --panel: 23 23 27;
+  --card: 30 30 35;
+  --line: 42 42 49;
+  --ink: 237 237 240;
+  --muted: 142 142 152;
+  --side: 9 9 11;
+  --side-ink: 237 237 240;
+  --side-muted: 120 120 130;
+  --accent: 56 189 248;
+  --accent2: 129 140 248;
+  --on-accent: 9 9 11;
+  --ok: 52 211 153;
+  --warn: 251 191 36;
+  --bad: 248 113 113;
+  color-scheme: dark;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-bg text-ink antialiased;
+    font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* Frameless window: these regions move and control the window */
+.drag { -webkit-app-region: drag; }
+.no-drag { -webkit-app-region: no-drag; }
