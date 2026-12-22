@@ -1,7 +1,7 @@
 {
   "name": "fytdownloader",
   "productName": "FYTDownloader",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "FYTDownloader by Asmadhouss - download videos and audio from YouTube, TikTok, Instagram and Facebook",
   "author": "Asmadhouss",
   "main": "electron/main.js",
@@ -47,7 +47,12 @@
         ]
       }
     ],
-    "publish": null,
+    "publish": {
+      "provider": "github",
+      "owner": "asmaddev",
+      "repo": "FYTDownloader",
+      "releaseType": "release"
+    },
     "win": {
       "target": [
         {
