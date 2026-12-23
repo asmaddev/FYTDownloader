@@ -1,7 +1,7 @@
 {
   "name": "fytdownloader",
   "productName": "FYTDownloader",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "FYTDownloader by Asmadhouss - download videos and audio from YouTube, TikTok, Instagram and Facebook",
   "author": "Asmadhouss",
   "main": "electron/main.js",
