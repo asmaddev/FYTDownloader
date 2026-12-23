@@ -26,13 +26,15 @@ export function UpdateCard({ state }) {
         {status === 'error' && <AlertTriangle size={14} className="text-warn" />}
         {busy && <Loader2 size={14} className="animate-spin text-accent" />}
       </div>
-      <p className="mt-1 text-xs leading-snug text-sideMuted">{message || 'Check for the latest version'}</p>
+      <p className="mt-1 break-words text-xs leading-snug text-sideMuted">
+        {message || 'Check for the latest version'}
+      </p>
       {status === 'downloading' && (
         <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
           <div className="h-full bg-accent transition-all duration-300" style={{ width: `${percent}%` }} />
         </div>
       )}
-      <div className="mt-3">
+      <div className="mt-3 space-y-2">
         {status === 'ready' ? (
           <button onClick={() => window.fyt.installUpdate()} className={`${btn} bg-accent text-onAccent`}>
             <RotateCw size={13} /> Restart to update
@@ -41,7 +43,30 @@ export function UpdateCard({ state }) {
           <button onClick={() => window.fyt.downloadUpdate()} className={`${btn} bg-accent text-onAccent`}>
             <Download size={13} /> Download update
           </button>
-        ) : status === 'dev' ? null : (
+        ) : status === 'dev' ? null : status === 'error' ? (
+          <>
+            <button
+              onClick={() => window.fyt.openReleasesPage()}
+              className={`${btn} bg-accent text-onAccent`}
+            >
+              <Download size={13} /> Download installer
+            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={() => window.fyt.checkForUpdates()}
+                className={`${btn} bg-white/10 text-sideInk hover:bg-white/15`}
+              >
+                <RefreshCw size={13} /> Retry
+              </button>
+              <button
+                onClick={() => window.fyt.openUpdateLog()}
+                className={`${btn} bg-white/10 text-sideInk hover:bg-white/15`}
+              >
+                View log
+              </button>
+            </div>
+          </>
+        ) : (
           <button
             onClick={() => window.fyt.checkForUpdates()}
             disabled={busy}

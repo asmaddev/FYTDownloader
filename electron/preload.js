@@ -23,6 +23,8 @@ contextBridge.exposeInMainWorld('fyt', {
   downloadUpdate: () => ipcRenderer.invoke('update:download'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   setAutoUpdate: (enabled) => ipcRenderer.invoke('update:setAuto', enabled),
+  openUpdateLog: () => ipcRenderer.invoke('update:openLog'),
+  openReleasesPage: () => ipcRenderer.invoke('update:openReleases'),
   onUpdateState: (cb) => {
     const handler = (_e, data) => cb(data);
     ipcRenderer.on('update:state', handler);

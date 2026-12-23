@@ -118,6 +118,10 @@ function registerIpc() {
   on('update:check', () => appUpdater.check());
   on('update:download', () => appUpdater.download());
   on('update:install', () => appUpdater.install());
+  on('update:openLog', () => shell.openPath(appUpdater.logFile()));
+  on('update:openReleases', () =>
+    shell.openExternal('https://github.com/asmaddev/FYTDownloader/releases/latest'),
+  );
   on('update:setAuto', (enabled) => {
     store.data.settings.autoUpdate = !!enabled;
     store.save();

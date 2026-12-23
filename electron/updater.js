@@ -1,5 +1,25 @@
 const { app, Notification } = require('electron');
+const fs = require('fs');
+const path = require('path');
 const { autoUpdater } = require('electron-updater');
+
+const logPath = () => path.join(app.getPath('userData'), 'updater.log');
+const writeLog = (level, msg) => {
+  try {
+    fs.appendFileSync(logPath(), `[${new Date().toISOString()}] ${level} ${msg}\n`);
+  } catch {
+    /* logging must never break the app */
+  }
+};
+
+// Full downloads are more reliable on Windows for unsigned builds than differential ones
+autoUpdater.disableDifferentialDownload = true;
+autoUpdater.logger = {
+  info: (m) => writeLog('INFO', String(m)),
+  warn: (m) => writeLog('WARN', String(m)),
+  error: (m) => writeLog('ERROR', String(m)),
+  debug: () => {},
+};
 
 const FIRST_CHECK_DELAY = 8000;
 const CHECK_EVERY = 6 * 60 * 60 * 1000;
@@ -50,13 +70,11 @@ class AppUpdater {
       });
       this.notify(info.version);
     });
-    autoUpdater.on('error', () =>
-      this.set({
-        status: 'error',
-        message: 'Could not check for updates. It will retry automatically.',
-        lastChecked: Date.now(),
-      }),
-    );
+    autoUpdater.on('error', (err) => {
+      const reason = String((err && err.message) || err || 'Unknown error').split('\n')[0].slice(0, 160);
+      writeLog('ERROR', `updater: ${reason}`);
+      this.set({ status: 'error', message: `Update failed: ${reason}`, lastChecked: Date.now() });
+    });
   }
 
   get() {
@@ -107,6 +125,10 @@ class AppUpdater {
         body: `Version ${version} will be installed when you close the app.`,
       }).show();
     }
+  }
+
+  logFile() {
+    return logPath();
   }
 
   stop() {
