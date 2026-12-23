@@ -18,6 +18,16 @@ contextBridge.exposeInMainWorld('fyt', {
   revealFile: (id) => ipcRenderer.invoke('library:reveal', id),
   pickFolder: () => ipcRenderer.invoke('dialog:pickFolder'),
   checkTools: () => ipcRenderer.invoke('tools:check'),
+  getUpdateState: () => ipcRenderer.invoke('update:get'),
+  checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  downloadUpdate: () => ipcRenderer.invoke('update:download'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  setAutoUpdate: (enabled) => ipcRenderer.invoke('update:setAuto', enabled),
+  onUpdateState: (cb) => {
+    const handler = (_e, data) => cb(data);
+    ipcRenderer.on('update:state', handler);
+    return () => ipcRenderer.removeListener('update:state', handler);
+  },
   onQueueUpdate: (cb) => {
     const handler = (_e, data) => cb(data);
     ipcRenderer.on('queue:update', handler);

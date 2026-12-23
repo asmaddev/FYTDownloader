@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { FolderOpen, Wrench, CheckCircle2, XCircle, Check, Sun, Moon, Monitor } from 'lucide-react';
+import { FolderOpen, Wrench, CheckCircle2, XCircle, Check, Sun, Moon, Monitor, Download, RotateCw, RefreshCw } from 'lucide-react';
+import { useUpdate } from '../Updates.jsx';
 import { Button } from '../ui.jsx';
 
 const BROWSERS = ['', 'chrome', 'edge', 'firefox', 'brave', 'opera', 'chromium'];
@@ -15,6 +16,7 @@ export default function SettingsView({ theme, onTheme }) {
   const [s, setS] = useState(null);
   const [tools, setTools] = useState(null);
   const [saved, setSaved] = useState(false);
+  const upd = useUpdate();
 
   useEffect(() => {
     window.fyt.getSettings().then(setS);
@@ -52,6 +54,54 @@ export default function SettingsView({ theme, onTheme }) {
           </span>
         )}
       </div>
+
+      <Section title="Updates">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0 space-y-1 text-sm">
+            <p className="font-medium">Version {upd?.currentVersion}</p>
+            <p className="text-muted">{upd?.message || 'Check for the latest version'}</p>
+            {upd?.lastChecked ? (
+              <p className="text-xs text-muted">Last checked {new Date(upd.lastChecked).toLocaleString()}</p>
+            ) : null}
+          </div>
+          <div className="flex shrink-0 gap-2">
+            {upd?.status === 'ready' ? (
+              <Button onClick={() => window.fyt.installUpdate()}>
+                <RotateCw size={15} /> Restart to update
+              </Button>
+            ) : upd?.status === 'available' ? (
+              <Button onClick={() => window.fyt.downloadUpdate()}>
+                <Download size={15} /> Download
+              </Button>
+            ) : upd?.status === 'dev' ? null : (
+              <Button
+                variant="ghost"
+                onClick={() => window.fyt.checkForUpdates()}
+                disabled={upd?.status === 'checking' || upd?.status === 'downloading'}
+              >
+                <RefreshCw size={15} /> Check for updates
+              </Button>
+            )}
+          </div>
+        </div>
+        <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-line bg-bg p-4 text-sm">
+          <span>
+            <span className="block font-medium">Install updates automatically</span>
+            <span className="block text-xs text-muted">
+              Updates download in the background and install silently when you close the app.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-sky-500"
+            checked={s.autoUpdate !== false}
+            onChange={(e) => {
+              update({ autoUpdate: e.target.checked });
+              window.fyt.setAutoUpdate(e.target.checked);
+            }}
+          />
+        </label>
+      </Section>
 
       <Section title="Appearance">
         <Field label="Theme" hint="System follows the Windows light or dark setting.">

@@ -5,6 +5,7 @@ import Home from './views/Home.jsx';
 import Queue from './views/Queue.jsx';
 import LibraryView from './views/Library.jsx';
 import SettingsView from './views/Settings.jsx';
+import { useUpdate, UpdateCard, UpdateBanner } from './Updates.jsx';
 
 const NAV = [
   { id: 'home', label: 'Home', icon: House },
@@ -19,6 +20,7 @@ export default function App() {
   const [queue, setQueue] = useState([]);
   const [library, setLibrary] = useState([]);
   const [theme, setThemeState] = useState('system');
+  const updateState = useUpdate();
 
   useEffect(() => {
     window.fyt.getSettings().then((s) => setThemeState(s.theme || 'system'));
@@ -115,6 +117,7 @@ export default function App() {
           </div>
 
           <div className="mt-auto space-y-2">
+            <UpdateCard state={updateState} />
             {active > 0 && (
               <p className="px-3 text-xs text-sideMuted">
                 {active} downloading now
@@ -131,6 +134,7 @@ export default function App() {
         </aside>
 
         <main className="flex-1 overflow-y-auto bg-bg p-8">
+          <UpdateBanner state={updateState} />
           {view === 'home' && <Home onNavigate={setView} />}
           {view === 'queue' && <Queue queue={queue} />}
           {view === 'library' && <LibraryView queue={queue} />}

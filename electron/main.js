@@ -3,10 +3,15 @@ const path = require('path');
 const fs = require('fs');
 const Store = require('./store');
 const { Downloader, analyze, checkTools } = require('./downloader');
+const { AppUpdater } = require('./updater');
 
 let win = null;
 let store = null;
 let downloader = null;
+let appUpdater = null;
+
+// Needed so Windows shows notifications under the app name
+app.setAppUserModelId('com.asmadhouss.fytdownloader');
 
 const DEFAULTS = {
   settings: {
@@ -17,6 +22,7 @@ const DEFAULTS = {
     cookiesBrowser: '',
     outputTemplate: '%(uploader).40s/%(title).120B [%(id)s].%(ext)s',
     theme: 'system',
+    autoUpdate: true,
   },
   queue: [],
   library: [],
@@ -28,7 +34,7 @@ function createWindow() {
     height: 820,
     minWidth: 980,
     minHeight: 640,
-    frame: false, // custom title bar is drawn by the renderer
+    frame: false,
     backgroundColor: '#0E0E10',
     title: 'FYTDownloader',
     webPreferences: {
@@ -107,6 +113,17 @@ function registerIpc() {
     return r.canceled ? null : r.filePaths[0];
   });
   on('tools:check', () => checkTools(store.data.settings));
+
+  on('update:get', () => appUpdater.get());
+  on('update:check', () => appUpdater.check());
+  on('update:download', () => appUpdater.download());
+  on('update:install', () => appUpdater.install());
+  on('update:setAuto', (enabled) => {
+    store.data.settings.autoUpdate = !!enabled;
+    store.save();
+    appUpdater.setAuto(enabled);
+    return true;
+  });
 }
 
 app.whenReady().then(() => {
@@ -120,6 +137,15 @@ app.whenReady().then(() => {
   });
   registerIpc();
   createWindow();
+
+  appUpdater = new AppUpdater({
+    emit: (state) => {
+      if (win && !win.isDestroyed()) win.webContents.send('update:state', state);
+    },
+    getAutoUpdate: () => store.data.settings.autoUpdate !== false,
+  });
+  appUpdater.start();
+
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
@@ -127,6 +153,7 @@ app.whenReady().then(() => {
 
 app.on('before-quit', () => {
   if (downloader) downloader.shutdown();
+  if (appUpdater) appUpdater.stop();
 });
 
 app.on('window-all-closed', () => {
